@@ -2,8 +2,7 @@ package com.weather.assistant.common;
 
 import com.weather.assistant.common.constant.ResultCode;
 import com.weather.assistant.common.exception.BizException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -15,10 +14,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  * <p>
  * 阿里巴巴规约：异常不可吞掉；需要记录日志便于排查。
  */
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-
-    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     /**
      * 业务异常。

@@ -11,6 +11,7 @@
   - 异常必须记日志，禁止空 catch
   - 类/方法/关键分支使用**中文注释**；命名英文、语义清晰
   - 工具类构造私有；集合返回优先不可变视图
+  - 允许使用 **Lombok**（`@RequiredArgsConstructor`、`@Slf4j` 等）减少样板代码；不要滥用 `@Data` 覆盖不可变 DTO
 - **前端**：Vue 3 + TS，中文注释；API 类型与后端 DTO 对齐
 - **AI**：业务只依赖 Spring AI `ChatClient`/`ChatModel`，讯飞以自定义 ChatModel 接入
 
