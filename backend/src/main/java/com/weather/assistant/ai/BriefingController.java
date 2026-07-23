@@ -4,6 +4,7 @@ import com.weather.assistant.advice.AdviceService;
 import com.weather.assistant.ai.dto.BriefingRequest;
 import com.weather.assistant.ai.dto.BriefingResponse;
 import com.weather.assistant.common.ApiResponse;
+import com.weather.assistant.common.constant.WeatherStatus;
 import com.weather.assistant.weather.WeatherService;
 import com.weather.assistant.weather.dto.WeatherNowResponse;
 import jakarta.validation.Valid;
@@ -37,8 +38,7 @@ public class BriefingController {
     @PostMapping("/briefing")
     public ApiResponse<BriefingResponse> briefing(@Valid @RequestBody BriefingRequest request) {
         WeatherNowResponse now = weatherService.getNow(request.city());
-        Double temperature = parseTemp(now.temperature());
-        AdviceService.AdviceResult advice = adviceService.fromTemperatureCelsius(temperature);
+        AdviceService.AdviceResult advice = adviceService.fromWeather(now);
         String weatherLine = buildWeatherLine(now);
         String text = aiBriefingService.buildBriefing(
                 now.city(),
@@ -55,29 +55,43 @@ public class BriefingController {
     }
 
     /**
-     * 拼装实况摘要行。
+     * 拼装实况摘要行，供大模型润色。
      */
     private static String buildWeatherLine(WeatherNowResponse now) {
-        if (!StringUtils.hasText(now.weather())) {
+        if (now == null) {
+            return FALLBACK_WEATHER_LINE;
+        }
+        if (!WeatherStatus.OK.equals(now.status())) {
             return StringUtils.hasText(now.message()) ? now.message() : FALLBACK_WEATHER_LINE;
         }
+        StringBuilder sb = new StringBuilder();
+        if (StringUtils.hasText(now.weather())) {
+            sb.append(now.weather());
+        }
         if (StringUtils.hasText(now.temperature())) {
-            return now.weather() + "，" + now.temperature() + "℃";
+            if (!sb.isEmpty()) {
+                sb.append("，");
+            }
+            sb.append(now.temperature()).append("℃");
         }
-        return now.weather();
-    }
-
-    /**
-     * 温度字符串转 Double，失败返回 null（不抛异常）。
-     */
-    private static Double parseTemp(String temperature) {
-        if (!StringUtils.hasText(temperature)) {
-            return null;
+        if (StringUtils.hasText(now.humidity())) {
+            if (!sb.isEmpty()) {
+                sb.append("，");
+            }
+            sb.append("湿度").append(now.humidity()).append("%");
         }
-        try {
-            return Double.parseDouble(temperature.replace("℃", "").trim());
-        } catch (NumberFormatException ex) {
-            return null;
+        if (StringUtils.hasText(now.wind())) {
+            if (!sb.isEmpty()) {
+                sb.append("，");
+            }
+            sb.append(now.wind());
         }
+        if (StringUtils.hasText(now.aqi())) {
+            if (!sb.isEmpty()) {
+                sb.append("，");
+            }
+            sb.append("AQI ").append(now.aqi());
+        }
+        return sb.isEmpty() ? FALLBACK_WEATHER_LINE : sb.toString();
     }
 }

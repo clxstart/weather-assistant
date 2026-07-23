@@ -11,6 +11,8 @@ export interface WeatherNow {
   temperature: string | null
   humidity: string | null
   wind: string | null
+  aqi: string | null
+  wid: string | null
   message: string | null
 }
 

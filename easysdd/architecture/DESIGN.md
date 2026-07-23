@@ -25,7 +25,7 @@ frontend/  Vue 3 + Vite + TS — 查询、播报、播放、分享
 
 | 模块 | 职责 | 外部依赖 |
 |------|------|----------|
-| weather | 城市天气查询、缓存 | 聚合数据 API、Redis |
+| weather | 城市天气查询、本地短缓存（后续 Redis） | 聚合数据 simpleWeather |
 | advice | 穿衣 / 出行规则 | 无（本地规则） |
 | ai | 自然语言播报文案（Spring AI ChatClient） | 讯飞星火（自定义 ChatModel） |
 | tts | 文本转语音 | 讯飞 TTS |

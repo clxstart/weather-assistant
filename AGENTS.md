@@ -24,9 +24,10 @@
 
 ## 已知坑
 
-- 骨架阶段 Redis 自动配置已 exclude，本机无 Redis 也可启动
+- 骨架阶段 Redis 自动配置已 exclude，本机无 Redis 也可启动；天气使用 `WeatherLocalCache` 15 分钟 TTL
 - 分享数据仅内存存储，进程重启后失效
 - Spring AI 官方无讯飞 starter，使用 `StubChatModel` / `XunfeiSparkChatModel` 适配
+- 聚合数据接口：`GET {base-url}/simpleWeather/query?city=&key=`；密钥只放环境变量 / `application-local.yml`
 
 ## UI 验证要求
 

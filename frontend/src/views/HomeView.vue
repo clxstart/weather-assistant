@@ -29,7 +29,7 @@ async function onQuery() {
 async function onBriefing() {
   await store.loadBriefing()
   if (store.error) ElMessage.error(store.error)
-  else ElMessage.success('播报已生成（骨架文案）')
+  else ElMessage.success('播报已生成')
 }
 
 async function onShare() {
@@ -37,13 +37,25 @@ async function onShare() {
   if (store.error) ElMessage.error(store.error)
   else ElMessage.success('分享已创建')
 }
+
+/** 温度展示 */
+function formatTemp(value: string | null | undefined) {
+  if (!value) return '—'
+  return value.includes('℃') ? value : `${value}℃`
+}
+
+/** 湿度展示 */
+function formatHumidity(value: string | null | undefined) {
+  if (!value) return '—'
+  return value.includes('%') ? value : `${value}%`
+}
 </script>
 
 <template>
   <div class="page">
     <section class="panel search">
       <h1>智能天气助手</h1>
-      <p class="muted">实时天气 · 自然语言播报 · 穿衣出行 · 分享二维码（骨架页）</p>
+      <p class="muted">实时天气（聚合数据）· 自然语言播报 · 穿衣出行 · 分享二维码</p>
       <div class="row">
         <el-input v-model="city" placeholder="输入城市，如 北京" clearable style="max-width: 280px" />
         <el-button type="primary" :loading="loading" @click="onQuery">查实况</el-button>
@@ -59,11 +71,15 @@ async function onShare() {
         <div><dt>城市</dt><dd>{{ now.city }}</dd></div>
         <div><dt>状态</dt><dd>{{ now.status }}</dd></div>
         <div><dt>天气</dt><dd>{{ now.weather ?? '—' }}</dd></div>
-        <div><dt>温度</dt><dd>{{ now.temperature ?? '—' }}</dd></div>
-        <div><dt>湿度</dt><dd>{{ now.humidity ?? '—' }}</dd></div>
+        <div><dt>温度</dt><dd>{{ formatTemp(now.temperature) }}</dd></div>
+        <div><dt>湿度</dt><dd>{{ formatHumidity(now.humidity) }}</dd></div>
         <div><dt>风力</dt><dd>{{ now.wind ?? '—' }}</dd></div>
+        <div><dt>AQI</dt><dd>{{ now.aqi ?? '—' }}</dd></div>
       </dl>
       <p class="muted">{{ now.message }}</p>
+      <p v-if="now.status === 'NOT_CONFIGURED'" class="err">
+        请配置环境变量 JUHE_API_KEY，或 backend/src/main/resources/application-local.yml
+      </p>
     </section>
 
     <section v-if="briefing" class="panel block">
