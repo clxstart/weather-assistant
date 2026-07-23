@@ -1,0 +1,57 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: weather-assistant
+  # 骨架阶段默认 H2，避免强依赖本机 MySQL；生产改 MySQL + Redis
+  datasource:
+    url: jdbc:h2:mem:weather;DB_CLOSE_DELAY=-1;MODE=MySQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    show-sql: false
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+  autoconfigure:
+    exclude:
+      # 本机无 Redis 时也能先启动骨架；接入天气缓存时再打开 Redis 自动配置
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
+# Spring AI：骨架使用自注册 ChatModel（StubChatModel），无需官方 provider starter
+# 接入讯飞后仍走自定义 ChatModel，业务侧继续用 ChatClient
+
+# 外部服务（仅环境变量 / 本地覆盖，勿提交真实 key）
+weather:
+  juhe:
+    base-url: https://apis.juhe.cn
+    api-key: ${JUHE_API_KEY:}
+  xunfei:
+    spark:
+      app-id: ${XUNFEI_APP_ID:}
+      api-key: ${XUNFEI_API_KEY:}
+      api-secret: ${XUNFEI_API_SECRET:}
+    tts:
+      app-id: ${XUNFEI_TTS_APP_ID:${XUNFEI_APP_ID:}}
+      api-key: ${XUNFEI_TTS_API_KEY:${XUNFEI_API_KEY:}}
+      api-secret: ${XUNFEI_TTS_API_SECRET:${XUNFEI_API_SECRET:}}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.weather.assistant: INFO

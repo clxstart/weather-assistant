@@ -1,0 +1,9 @@
+# 复制为 application-local.yml 后填写（该文件应被 gitignore）
+weather:
+  juhe:
+    api-key: your-juhe-key
+  xunfei:
+    spark:
+      app-id: your-app-id
+      api-key: your-api-key
+      api-secret: your-api-secret
